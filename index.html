@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>宝宝学英语 🎈</title>
+<style>
+  /* ========== Reset & Base ========== */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(145deg, #fdf6e3 0%, #f5e6d3 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #app { max-width: 600px; margin: 0 auto; min-height: 100vh; position: relative; }
+
+  /* ========== Typography ========== */
+  .title { font-size: 2.2em; text-align: center; font-weight: 900; }
+  .subtitle { text-align: center; font-size: 1em; color: #8b7355; margin-top: 4px; }
+
+  /* ========== Home ========== */
+  #page-home {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 100vh; padding: 20px;
+  }
+  #page-home .title { font-size: 2.6em; margin-bottom: 6px; }
+  #page-home .subtitle { font-size: 1.1em; margin-bottom: 30px; }
+  .home-buttons { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 320px; }
+  .home-btn {
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 22px 20px; border-radius: 20px; border: none;
+    font-size: 1.4em; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.10);
+    transition: transform 0.15s, box-shadow 0.15s;
+    color: #fff;
+  }
+  .home-btn:active { transform: scale(0.95); }
+  .home-btn.phonics { background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%); }
+  .home-btn.talk { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+  .home-btn .icon { font-size: 1.8em; }
+  .home-stars {
+    margin-bottom: 24px; font-size: 1.1em; color: #b8860b;
+    background: rgba(255,215,0,0.15); padding: 8px 24px; border-radius: 30px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  /* ========== Header ========== */
+  .header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px 8px;
+  }
+  .header .back {
+    font-size: 1.6em; background: none; border: none; cursor: pointer;
+    padding: 4px 10px; border-radius: 12px; transition: background 0.2s;
+  }
+  .header .back:active { background: rgba(0,0,0,0.08); }
+  .header .title { font-size: 1.3em; font-weight: 800; flex:1; text-align:center; }
+  .header .stars {
+    font-size: 1em; color: #b8860b;
+    background: rgba(255,215,0,0.15); padding: 4px 14px; border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ========== Level Map ========== */
+  #page-map { padding: 10px 16px 30px; }
+  .map-path {
+    display: flex; flex-direction: column; align-items: center;
+    position: relative; gap: 0;
+  }
+  .level-node {
+    width: 100%; display: flex; align-items: center; gap: 16px;
+    padding: 14px 18px; border-radius: 18px; margin-bottom: 4px;
+    cursor: pointer; transition: transform 0.15s, opacity 0.15s;
+    background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    border: 3px solid transparent; position: relative;
+  }
+  .level-node:active { transform: scale(0.97); }
+  .level-node.locked { opacity: 0.5; filter: grayscale(0.6); pointer-events: none; }
+  .level-node.completed { border-color: #ffd700; }
+  .level-node.current { border-color: #ff6b6b; background: #fff5f5; }
+  .level-node .num {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3em; font-weight: 800; flex-shrink: 0;
+    background: #f0ebe3; color: #8b7355;
+  }
+  .level-node.completed .num { background: #ffd700; color: #fff; }
+  .level-node.current .num { background: #ff6b6b; color: #fff; }
+  .level-node .info { flex: 1; }
+  .level-node .info .name { font-weight: 700; font-size: 1.1em; }
+  .level-node .info .desc { font-size: 0.82em; color: #999; margin-top: 2px; }
+  .level-node .node-stars { font-size: 1em; }
+  .level-node .lock-icon { font-size: 1.4em; }
+  .connector {
+    width: 3px; height: 20px; background: #e0d5c8;
+    margin-left: 36px; margin-bottom: 4px;
+  }
+  .connector.done { background: #ffd700; }
+
+  /* ========== Game ========== */
+  #page-game { padding: 6px 16px 20px; }
+  .game-progress {
+    display: flex; justify-content: center; gap: 10px; margin: 10px 0 16px;
+  }
+  .game-progress .dot {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #e0ddd5; transition: background 0.3s;
+  }
+  .game-progress .dot.correct { background: #4caf50; }
+  .game-progress .dot.wrong { background: #f44336; }
+  .game-prompt {
+    text-align: center; font-size: 1.2em; font-weight: 600; color: #5a4a3a;
+    margin-bottom: 16px; line-height: 1.5;
+  }
+  .game-prompt .big-emoji { font-size: 2.4em; display: block; margin-bottom: 8px; }
+
+  /* Listen & Choose */
+  .game-choices {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 14px; margin: 6px 0 16px;
+  }
+  .choice-card {
+    aspect-ratio: 1; border-radius: 20px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 3.2em; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    background: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+    border: 4px solid transparent; padding: 8px;
+  }
+  .choice-card .word {
+    font-size: 0.3em; font-weight: 700; color: #5a4a3a;
+    margin-top: 4px; word-break: break-all;
+  }
+  .choice-card:active { transform: scale(0.93); }
+  .choice-card.correct {
+    border-color: #4caf50; background: #e8f5e9;
+    animation: popCorrect 0.4s ease;
+  }
+  .choice-card.wrong {
+    border-color: #f44336; background: #ffebee;
+    animation: shake 0.4s ease;
+  }
+  .choice-card.reveal {
+    border-color: #4caf50; background: #e8f5e9;
+  }
+  @keyframes popCorrect {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.12); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-10px); }
+    75% { transform: translateX(10px); }
+  }
+
+  /* Listen button */
+  .listen-btn {
+    display: block; margin: 8px auto 0;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff; border: none; border-radius: 30px;
+    padding: 14px 30px; font-size: 1.2em; font-weight: 700;
+    cursor: pointer; box-shadow: 0 4px 14px rgba(102,126,234,0.35);
+    transition: transform 0.15s;
+  }
+  .listen-btn:active { transform: scale(0.95); }
+  .listen-btn .icon { margin-right: 8px; }
+
+  /* ========== Level Complete ========== */
+  #page-complete {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; min-height: 90vh; padding: 20px;
+  }
+  #page-complete .big { font-size: 4em; margin-bottom: 6px; }
+  #page-complete .title { font-size: 2em; margin-bottom: 4px; }
+  #page-complete .subtitle { font-size: 1em; margin-bottom: 20px; }
+  .result-stars { font-size: 3em; margin: 10px 0 20px; }
+  .result-score { font-size: 1.2em; color: #8b7355; margin-bottom: 24px; }
+  .complete-btn {
+    padding: 16px 48px; border-radius: 30px; border: none;
+    font-size: 1.3em; font-weight: 700; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.10); transition: transform 0.15s;
+    color: #fff; margin: 6px;
+  }
+  .complete-btn:active { transform: scale(0.95); }
+  .complete-btn.next { background: linear-gradient(135deg, #ff9a9e 0%, #fad0c4 100%); }
+  .complete-btn.map { background: linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%); }
+  .complete-btn.retry { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #555; }
+
+  /* ========== Confetti ========== */
+  .confetti-container { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+  .confetti {
+    position: absolute; width: 10px; height: 10px; top: -10px;
+    animation: confettiFall linear forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0.3; }
+  }
+
+  /* ========== Match Game ========== */
+  .match-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 12px; margin: 10px 0;
+  }
+  .match-card {
+    aspect-ratio: 1; border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.6em; cursor: pointer;
+    background: linear-gradient(145deg, #667eea, #764ba2);
+    transition: transform 0.15s;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.10);
+  }
+  .match-card.flipped { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .match-card.matched {
+    background: #e8f5e9; opacity: 0.7; pointer-events: none;
+    border: 3px solid #4caf50;
+  }
+  .match-card:active:not(.flipped):not(.matched) { transform: scale(0.93); }
+  .match-card .front { display: none; }
+  .match-card .back { font-size: 1.2em; color: #fff; font-weight: 700; }
+  .match-card.flipped .back { display: none; }
+  .match-card.flipped .front { display: flex; font-size: 1.2em; font-weight: 600; color: #333; }
+  .match-card.flipped .word-text { font-size: 0.6em; font-weight: 700; color: #5a4a3a; }
+
+  /* ========== Mode switch ========== */
+  .mode-tabs {
+    display: flex; justify-content: center; gap: 8px; margin: 4px 0 8px;
+  }
+  .mode-tab {
+    padding: 6px 18px; border-radius: 20px; border: 2px solid #ddd;
+    background: #fff; font-size: 0.85em; font-weight: 600; cursor: pointer;
+    transition: all 0.2s; color: #999;
+  }
+  .mode-tab.active { border-color: #ff6b6b; background: #fff5f5; color: #ff6b6b; }
+  .mode-tab:active { transform: scale(0.95); }
+
+  /* ========== Responsive ========== */
+  @media (max-width: 400px) {
+    .choice-card { font-size: 2.6em; }
+    .match-card { font-size: 2em; }
+    #page-home .title { font-size: 2em; }
+    .home-btn { font-size: 1.1em; padding: 18px 16px; }
+    .level-node { padding: 10px 12px; }
+    .level-node .num { width: 36px; height: 36px; font-size: 1em; }
+  }
+
+  /* ========== Quiz mode ========== */
+  .quiz-choices {
+    display: flex; flex-direction: column; gap: 12px; margin: 10px 0;
+  }
+  .quiz-btn {
+    padding: 18px 20px; border-radius: 16px; border: 3px solid #e0ddd5;
+    background: #fff; font-size: 1.2em; font-weight: 600; cursor: pointer;
+    transition: all 0.15s; display: flex; align-items: center; gap: 10px;
+  }
+  .quiz-btn .q-icon { font-size: 1.8em; }
+  .quiz-btn:active:not(.correct):not(.wrong) { transform: scale(0.97); }
+  .quiz-btn.correct { border-color: #4caf50; background: #e8f5e9; }
+  .quiz-btn.wrong { border-color: #f44336; background: #ffebee; }
+
+  /* ========== Hidden ========== */
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  📦  DATA — 所有学习内容
+// ═══════════════════════════════════════════════════════════════
+
+const LEVELS = {
+  phonics: [
+    {
+      id: 'p1', name: '字母 A-E', icon: '🔤',
+      words: [
+        { emoji: '🍎', word: 'apple', hint: '苹果' },
+        { emoji: '🐜', word: 'ant', hint: '蚂蚁' },
+        { emoji: '✈️', word: 'airplane', hint: '飞机' },
+        { emoji: '🏀', word: 'ball', hint: '球' },
+        { emoji: '🐻', word: 'bear', hint: '熊' },
+        { emoji: '🐱', word: 'cat', hint: '猫' },
+        { emoji: '🚗', word: 'car', hint: '汽车' },
+        { emoji: '🐶', word: 'dog', hint: '狗' },
+        { emoji: '🦆', word: 'duck', hint: '鸭子' },
+        { emoji: '🥚', word: 'egg', hint: '鸡蛋' },
+        { emoji: '🐘', word: 'elephant', hint: '大象' },
+        { emoji: '✉️', word: 'envelope', hint: '信封' },
+      ],
+    },
+    {
+      id: 'p2', name: '字母 F-J', icon: '🔤',
+      words: [
+        { emoji: '🐟', word: 'fish', hint: '鱼' },
+        { emoji: '🌸', word: 'flower', hint: '花' },
+        { emoji: '🐸', word: 'frog', hint: '青蛙' },
+        { emoji: '🦒', word: 'giraffe', hint: '长颈鹿' },
+        { emoji: '🎸', word: 'guitar', hint: '吉他' },
+        { emoji: '🎩', word: 'hat', hint: '帽子' },
+        { emoji: '🖐️', word: 'hand', hint: '手' },
+        { emoji: '🍦', word: 'ice cream', hint: '冰淇淋' },
+        { emoji: '🏝️', word: 'island', hint: '岛屿' },
+        { emoji: '🧃', word: 'juice', hint: '果汁' },
+      ],
+    },
+    {
+      id: 'p3', name: '字母 K-O', icon: '🔤',
+      words: [
+        { emoji: '🔑', word: 'key', hint: '钥匙' },
+        { emoji: '🦘', word: 'kangaroo', hint: '袋鼠' },
+        { emoji: '🦁', word: 'lion', hint: '狮子' },
+        { emoji: '🍃', word: 'leaf', hint: '叶子' },
+        { emoji: '🐵', word: 'monkey', hint: '猴子' },
+        { emoji: '🌙', word: 'moon', hint: '月亮' },
+        { emoji: '👃', word: 'nose', hint: '鼻子' },
+        { emoji: '🥜', word: 'nut', hint: '坚果' },
+        { emoji: '🐙', word: 'octopus', hint: '章鱼' },
+        { emoji: '🍊', word: 'orange', hint: '橙子' },
+      ],
+    },
+    {
+      id: 'p4', name: '字母 P-T', icon: '🐷',
+      words: [
+        { emoji: '🐷', word: 'pig', hint: '猪' },
+        { emoji: '🍕', word: 'pizza', hint: '披萨' },
+        { emoji: '🐧', word: 'penguin', hint: '企鹅' },
+        { emoji: '👑', word: 'queen', hint: '女王' },
+        { emoji: '🐰', word: 'rabbit', hint: '兔子' },
+        { emoji: '🌈', word: 'rainbow', hint: '彩虹' },
+        { emoji: '🌞', word: 'sun', hint: '太阳' },
+        { emoji: '⭐', word: 'star', hint: '星星' },
+        { emoji: '🌳', word: 'tree', hint: '树' },
+        { emoji: '🐯', word: 'tiger', hint: '老虎' },
+      ],
+    },
+    {
+      id: 'p5', name: '字母 U-Z', icon: '☂️',
+      words: [
+        { emoji: '☂️', word: 'umbrella', hint: '雨伞' },
+        { emoji: '🦄', word: 'unicorn', hint: '独角兽' },
+        { emoji: '🎻', word: 'violin', hint: '小提琴' },
+        { emoji: '🌋', word: 'volcano', hint: '火山' },
+        { emoji: '🍉', word: 'watermelon', hint: '西瓜' },
+        { emoji: '⌚', word: 'watch', hint: '手表' },
+        { emoji: '🐋', word: 'whale', hint: '鲸鱼' },
+        { emoji: '🦊', word: 'fox', hint: '狐狸' },
+        { emoji: '📦', word: 'box', hint: '盒子' },
+        { emoji: '🦓', word: 'zebra', hint: '斑马' },
+      ],
+    },
+    {
+      id: 'p6', name: '短元音拼读', icon: '🔊',
+      words: [
+        { emoji: '🐱', word: 'cat', hint: '猫' },
+        { emoji: '🐶', word: 'dog', hint: '狗' },
+        { emoji: '🎩', word: 'hat', hint: '帽子' },
+        { emoji: '🐷', word: 'pig', hint: '猪' },
+        { emoji: '☀️', word: 'sun', hint: '太阳' },
+        { emoji: '🛌', word: 'bed', hint: '床' },
+        { emoji: '🏃', word: 'run', hint: '跑' },
+        { emoji: '🦊', word: 'fox', hint: '狐狸' },
+      ],
+    },
+    {
+      id: 'p7', name: '综合复习', icon: '🏆',
+      words: [
+        { emoji: '🍎', word: 'apple', hint: '苹果' },
+        { emoji: '🐘', word: 'elephant', hint: '大象' },
+        { emoji: '🦒', word: 'giraffe', hint: '长颈鹿' },
+        { emoji: '🐧', word: 'penguin', hint: '企鹅' },
+        { emoji: '🌈', word: 'rainbow', hint: '彩虹' },
+        { emoji: '🍦', word: 'ice cream', hint: '冰淇淋' },
+        { emoji: '🦄', word: 'unicorn', hint: '独角兽' },
+        { emoji: '🍉', word: 'watermelon', hint: '西瓜' },
+      ],
+    },
+  ],
+
+  talk: [
+    {
+      id: 'c1', name: '打招呼', icon: '👋',
+      words: [
+        { emoji: '👋', word: 'Hello!', hint: '你好' },
+        { emoji: '👋', word: 'Goodbye!', hint: '再见' },
+        { emoji: '🌅', word: 'Good morning!', hint: '早上好' },
+        { emoji: '🌙', word: 'Good night!', hint: '晚安' },
+        { emoji: '😊', word: 'How are you?', hint: '你好吗？' },
+        { emoji: '😄', word: "I'm fine, thanks!", hint: '我很好，谢谢' },
+      ],
+    },
+    {
+      id: 'c2', name: '自我介绍', icon: '🙋',
+      words: [
+        { emoji: '👦', word: 'My name is...', hint: '我叫...' },
+        { emoji: '🎂', word: "I'm 6 years old.", hint: '我6岁了' },
+        { emoji: '👦', word: "I'm a boy.", hint: '我是男孩' },
+        { emoji: '👧', word: "I'm a girl.", hint: '我是女孩' },
+        { emoji: '❤️', word: 'I like apples.', hint: '我喜欢苹果' },
+        { emoji: '🎮', word: 'I like to play.', hint: '我喜欢玩' },
+      ],
+    },
+    {
+      id: 'c3', name: '礼貌用语', icon: '🙏',
+      words: [
+        { emoji: '🙏', word: 'Thank you!', hint: '谢谢' },
+        { emoji: '😊', word: "You're welcome!", hint: '不客气' },
+        { emoji: '🙇', word: 'Sorry!', hint: '对不起' },
+        { emoji: '🤲', word: 'Please!', hint: '请' },
+        { emoji: '👍', word: 'Good job!', hint: '做得好' },
+        { emoji: '👏', word: 'Well done!', hint: '真棒' },
+      ],
+    },
+    {
+      id: 'c4', name: '日常用品', icon: '📚',
+      words: [
+        { emoji: '📚', word: 'book', hint: '书' },
+        { emoji: '🖊️', word: 'pen', hint: '笔' },
+        { emoji: '☕', word: 'cup', hint: '杯子' },
+        { emoji: '🪑', word: 'chair', hint: '椅子' },
+        { emoji: '🚪', word: 'door', hint: '门' },
+        { emoji: '📱', word: 'phone', hint: '电话' },
+        { emoji: '🪟', word: 'window', hint: '窗户' },
+        { emoji: '🛏️', word: 'bed', hint: '床' },
+      ],
+    },
+    {
+      id: 'c5', name: '颜色和数字', icon: '🎨',
+      words: [
+        { emoji: '🔴', word: 'red', hint: '红色' },
+        { emoji: '🔵', word: 'blue', hint: '蓝色' },
+        { emoji: '🟢', word: 'green', hint: '绿色' },
+        { emoji: '🟡', word: 'yellow', hint: '黄色' },
+        { emoji: '🟣', word: 'purple', hint: '紫色' },
+        { emoji: '1️⃣', word: 'one', hint: '一' },
+        { emoji: '2️⃣', word: 'two', hint: '二' },
+        { emoji: '3️⃣', word: 'three', hint: '三' },
+      ],
+    },
+    {
+      id: 'c6', name: '简单问答', icon: '❓',
+      words: [
+        { emoji: '😊', word: 'How are you?', hint: '你好吗' },
+        { emoji: '👍', word: "I'm fine.", hint: '我很好' },
+        { emoji: '❓', word: 'What is this?', hint: '这是什么' },
+        { emoji: '🍎', word: "It's an apple.", hint: '这是一个苹果' },
+        { emoji: '🙋', word: 'What is your name?', hint: '你叫什么名字' },
+        { emoji: '👦', word: 'My name is Tom.', hint: '我叫Tom' },
+      ],
+    },
+  ],
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  🎮  APP STATE
+// ═══════════════════════════════════════════════════════════════
+
+const STORAGE_KEY = 'abc_english_progress';
+
+function loadProgress() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+  } catch { return {}; }
+}
+
+function saveProgress(p) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
+}
+
+let state = {
+  progress: loadProgress(),
+  currentPath: 'phonics',   // 'phonics' | 'talk'
+  currentLevelIdx: 0,
+  gameMode: 'listen',       // 'listen' | 'match'
+};
+
+function getProgressKey(path, levelId) {
+  return `${path}_${levelId}`;
+}
+
+function getLevelProgress(path, levelId) {
+  return state.progress[getProgressKey(path, levelId)] || null;
+  // { stars: 0|1|2|3, completed: bool, bestScore: number }
+}
+
+function setLevelProgress(path, levelId, data) {
+  const key = getProgressKey(path, levelId);
+  state.progress[key] = { ...state.progress[key], ...data };
+  saveProgress(state.progress);
+}
+
+function isLevelUnlocked(path, idx) {
+  if (idx === 0) return true;
+  const levels = LEVELS[path];
+  const prev = levels[idx - 1];
+  const prevProg = getLevelProgress(path, prev.id);
+  return prevProg && prevProg.completed;
+}
+
+function getTotalStars() {
+  let total = 0;
+  for (const path of ['phonics', 'talk']) {
+    for (const lv of LEVELS[path]) {
+      const p = getLevelProgress(path, lv.id);
+      if (p && p.stars) total += p.stars;
+    }
+  }
+  return total;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🔊  SPEECH (TTS)
+// ═══════════════════════════════════════════════════════════════
+
+function speak(text, cb) {
+  if (!window.speechSynthesis) { if (cb) cb(); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'en-US';
+  u.rate = 0.75;
+  u.pitch = 1.1;
+  u.volume = 1;
+  // pick a decent English voice if available
+  u.onstart = () => {};
+  u.onend = () => { if (cb) cb(); };
+  u.onerror = () => { if (cb) cb(); };
+  // Try to select a friendly voice
+  const voices = window.speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith('en') && v.name.includes('Samantha'))
+                || voices.find(v => v.lang.startsWith('en') && v.name.includes('Google US'))
+                || voices.find(v => v.lang.startsWith('en') && v.name.includes('Female'))
+                || voices.find(v => v.lang.startsWith('en'));
+  if (preferred) u.voice = preferred;
+  window.speechSynthesis.speak(u);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🎨  RENDER ENGINE
+// ═══════════════════════════════════════════════════════════════
+
+const $app = document.getElementById('app');
+
+function render(view) {
+  $app.innerHTML = view;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🏠  HOME
+// ═══════════════════════════════════════════════════════════════
+
+function renderHome() {
+  const stars = getTotalStars();
+  render(`
+    <div id="page-home">
+      <div class="title">🌟 宝宝学英语</div>
+      <div class="subtitle">🎈 玩游戏，学英语！</div>
+      <div class="home-stars">⭐ ${stars} 颗星星</div>
+      <div class="home-buttons">
+        <button class="home-btn phonics" onclick="startPath('phonics')">
+          <span class="icon">🔤</span> 自然拼读
+        </button>
+        <button class="home-btn talk" onclick="startPath('talk')">
+          <span class="icon">💬</span> 日常对话
+        </button>
+      </div>
+    </div>
+  `);
+}
+
+function startPath(path) {
+  state.currentPath = path;
+  state.currentLevelIdx = 0;
+  renderMap();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🗺️  LEVEL MAP
+// ═══════════════════════════════════════════════════════════════
+
+function renderMap() {
+  const levels = LEVELS[state.currentPath];
+  const pathName = state.currentPath === 'phonics' ? '🔤 自然拼读' : '💬 日常对话';
+  const totalStars = getTotalStars();
+
+  let nodes = '';
+  levels.forEach((lv, i) => {
+    const prog = getLevelProgress(state.currentPath, lv.id);
+    const unlocked = isLevelUnlocked(state.currentPath, i);
+    const completed = prog && prog.completed;
+    const stars = prog ? prog.stars || 0 : 0;
+    const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+    const cls = completed ? 'completed' : (unlocked ? 'current' : 'locked');
+    const connectorCls = completed ? 'done' : '';
+    const icon = unlocked ? (completed ? '✅' : lv.icon) : '🔒';
+
+    if (i > 0) nodes += `<div class="connector ${connectorCls}"></div>`;
+    nodes += `
+      <div class="level-node ${cls}" onclick="enterLevel(${i})">
+        <div class="num">${icon}</div>
+        <div class="info">
+          <div class="name">${lv.name}</div>
+          <div class="desc">${lv.words.length} 个单词</div>
+        </div>
+        <div class="node-stars">${unlocked ? starStr : '🔒'}</div>
+      </div>
+    `;
+  });
+
+  render(`
+    <div class="header">
+      <button class="back" onclick="renderHome()">‹</button>
+      <div class="title">${pathName}</div>
+      <div class="stars">⭐ ${totalStars}</div>
+    </div>
+    <div id="page-map">
+      <div class="map-path">${nodes}</div>
+    </div>
+  `);
+}
+
+function enterLevel(idx) {
+  const levels = LEVELS[state.currentPath];
+  if (idx >= levels.length) return;
+  if (!isLevelUnlocked(state.currentPath, idx)) return;
+  state.currentLevelIdx = idx;
+  startGame();
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🎯  GAME
+// ═══════════════════════════════════════════════════════════════
+
+let gameState = null;
+
+function startGame() {
+  state.gameMode = 'listen';
+  const level = LEVELS[state.currentPath][state.currentLevelIdx];
+  initListenGame(level);
+}
+
+// ---------- Mode 1: Listen & Choose ----------
+
+function initListenGame(level) {
+  const words = [...level.words];
+  // Shuffle and pick 5 (or fewer if less available)
+  shuffle(words);
+  const rounds = words.slice(0, Math.min(5, words.length));
+
+  gameState = {
+    mode: 'listen',
+    level: level,
+    rounds: rounds,
+    currentRound: 0,
+    correctCount: 0,
+    wrongCount: 0,
+    answers: [],
+    locked: false,
+  };
+
+  renderListenRound();
+}
+
+function renderListenRound() {
+  const gs = gameState;
+  const round = gs.rounds[gs.currentRound];
+  if (!round) { finishGame(); return; }
+
+  // Generate options: correct + 2 distractors from same level
+  const options = generateOptions(round, gs.level.words, 3);
+  const progressDots = gs.rounds.map((r, i) => {
+    if (i < gs.currentRound) {
+      const a = gs.answers[i];
+      return `<div class="dot ${a ? 'correct' : 'wrong'}"></div>`;
+    }
+    return '<div class="dot"></div>';
+  }).join('');
+
+  render(`
+    <div class="header">
+      <button class="back" onclick="confirmQuit()">‹</button>
+      <div class="title">${gs.level.name}</div>
+      <div class="stars">⭐ ${gs.correctCount}/${gs.rounds.length}</div>
+    </div>
+    <div id="page-game">
+      <div class="game-progress">${progressDots}</div>
+      <div class="game-prompt">
+        <span class="big-emoji">👂</span>
+        听一听，选一选
+      </div>
+      <div class="game-choices" id="choices">
+        ${options.map((opt, i) => `
+          <div class="choice-card" data-word="${opt.word}" data-emoji="${opt.emoji}" onclick="pickListen(${i})">
+            <span>${opt.emoji}</span>
+            <span class="word">${opt.word}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="listen-btn" onclick="replaySound()">
+        <span class="icon">🔊</span> 再听一遍
+      </button>
+    </div>
+  `);
+
+  // Auto-play after a brief delay
+  setTimeout(() => speak(round.word), 400);
+}
+
+function generateOptions(correct, allWords, count) {
+  // Filter out the correct word
+  const pool = allWords.filter(w => w.word !== correct.word);
+  shuffle(pool);
+  const distractors = pool.slice(0, count - 1);
+  const options = [correct, ...distractors];
+  shuffle(options);
+  return options;
+}
+
+function pickListen(idx) {
+  const gs = gameState;
+  if (gs.locked) return;
+
+  const cards = document.querySelectorAll('.choice-card');
+  const picked = cards[idx];
+  const word = picked.dataset.word;
+  const round = gs.rounds[gs.currentRound];
+  const isCorrect = word === round.word;
+
+  gs.locked = true;
+
+  // Highlight correct / wrong
+  cards.forEach((c, i) => {
+    const w = c.dataset.word;
+    if (w === round.word) {
+      c.classList.add('reveal');
+    }
+  });
+  if (isCorrect) {
+    picked.classList.add('correct');
+    gs.correctCount++;
+    gs.answers.push(true);
+
+    // Quick celebration beep
+    setTimeout(() => {
+      gs.currentRound++;
+      gs.locked = false;
+      if (gs.currentRound >= gs.rounds.length) {
+        finishGame();
+      } else {
+        renderListenRound();
+      }
+    }, 800);
+  } else {
+    picked.classList.add('wrong');
+    gs.wrongCount++;
+    gs.answers.push(false);
+
+    // Vibrate feedback (mobile) + let them retry? No, move on for flow.
+    if (navigator.vibrate) navigator.vibrate(80);
+
+    setTimeout(() => {
+      gs.currentRound++;
+      gs.locked = false;
+      if (gs.currentRound >= gs.rounds.length) {
+        finishGame();
+      } else {
+        renderListenRound();
+      }
+    }, 1000);
+  }
+}
+
+function replaySound() {
+  const gs = gameState;
+  if (!gs) return;
+  const round = gs.rounds[gs.currentRound];
+  if (round) speak(round.word);
+}
+
+function confirmQuit() {
+  if (confirm('确定要退出吗？进度不会保存哦～')) {
+    renderMap();
+  }
+}
+
+// ---------- Finish ----------
+
+function finishGame() {
+  const gs = gameState;
+  const total = gs.rounds.length;
+  const correct = gs.correctCount;
+  const wrong = gs.wrongCount;
+  const ratio = correct / total;
+
+  let stars = 0;
+  if (ratio >= 0.9) stars = 3;
+  else if (ratio >= 0.6) stars = 2;
+  else if (ratio >= 0.3) stars = 1;
+
+  const completed = stars >= 1;
+
+  // Save progress
+  const prog = getLevelProgress(state.currentPath, gs.level.id);
+  const prevStars = prog ? prog.stars || 0 : 0;
+  if (stars > prevStars) {
+    setLevelProgress(state.currentPath, gs.level.id, { stars, completed, bestScore: correct });
+  } else if (completed && (!prog || !prog.completed)) {
+    setLevelProgress(state.currentPath, gs.level.id, { stars: prevStars, completed, bestScore: correct });
+  }
+
+  const levels = LEVELS[state.currentPath];
+  const hasNext = state.currentLevelIdx + 1 < levels.length;
+  const nextUnlocked = hasNext && isLevelUnlocked(state.currentPath, state.currentLevelIdx + 1) === false && completed;
+
+  // Show completion page
+  const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+  const emotion = stars >= 3 ? '🎉🎊🥳' : (stars >= 2 ? '😊👏' : '💪👍');
+
+  let extraText = '';
+  if (stars === 3) extraText = '太棒了！全部答对！🏆';
+  else if (stars === 2) extraText = '真厉害！继续加油！💪';
+  else if (stars === 1) extraText = '不错哦！再练一次吧！😊';
+  else extraText = '没关系，再试一次！🌈';
+
+  // Trigger confetti if stars >= 2
+  if (stars >= 2) {
+    setTimeout(spawnConfetti, 100);
+  }
+
+  render(`
+    <div id="page-complete">
+      <div class="big">${emotion}</div>
+      <div class="title">${gs.level.name}</div>
+      <div class="result-stars">${starStr}</div>
+      <div class="subtitle">${extraText}</div>
+      <div class="result-score">答对 ${correct}/${total} 题</div>
+      <button class="complete-btn retry" onclick="startGame()">🔄 再玩一次</button>
+      ${nextUnlocked ? `<button class="complete-btn next" onclick="enterLevel(${state.currentLevelIdx + 1})">▶️ 下一关</button>` : ''}
+      <button class="complete-btn map" onclick="renderMap()">🗺️ 返回地图</button>
+    </div>
+  `);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🎊  CONFETTI
+// ═══════════════════════════════════════════════════════════════
+
+function spawnConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti-container';
+  const colors = ['#ff6b6b','#ffd93d','#6bcb77','#4d96ff','#ff6b9d','#c44dff','#ff9f43'];
+  const emojis = ['🌟','⭐','🎉','🎊','💫','✨','🌈'];
+
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const useEmoji = Math.random() > 0.6;
+    if (useEmoji) {
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.fontSize = (14 + Math.random() * 16) + 'px';
+    } else {
+      el.style.background = color;
+      el.style.width = (6 + Math.random() * 10) + 'px';
+      el.style.height = (6 + Math.random() * 10) + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    }
+    el.style.left = Math.random() * 100 + '%';
+    el.style.animationDuration = (2 + Math.random() * 2) + 's';
+    el.style.animationDelay = Math.random() * 1.5 + 's';
+    container.appendChild(el);
+  }
+
+  document.body.appendChild(container);
+  setTimeout(() => container.remove(), 4500);
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🛠️  UTILITY
+// ═══════════════════════════════════════════════════════════════
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ═══════════════════════════════════════════════════════════════
+//  🚀  INIT
+// ═══════════════════════════════════════════════════════════════
+
+// Pre-load voices on some browsers
+window.speechSynthesis?.getVoices();
+window.speechSynthesis?.addEventListener('voiceschanged', () => {
+  window.speechSynthesis?.getVoices();
+}, { once: true });
+
+renderHome();
+</script>
+</body>
+</html>
